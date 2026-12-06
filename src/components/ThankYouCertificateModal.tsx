@@ -88,7 +88,7 @@ export function ThankYouCertificateModal({ account, onClose }: ThankYouCertifica
 
       ctx.fillStyle = '#0B1F3A';
       ctx.font = 'bold 42px "Cairo", sans-serif';
-      ctx.fillText('مركز مصادر التعلم بمدرسة أحمد بن النظر', canvas.width / 2, 345);
+      ctx.fillText('مدرسة أحمد بن النظر للتعليم الأساسي (5-10)', canvas.width / 2, 345);
 
       // Gold divider
       ctx.fillStyle = '#C69214';
@@ -102,7 +102,7 @@ export function ThankYouCertificateModal({ account, onClose }: ThankYouCertifica
       // Body prose
       ctx.fillStyle = '#334155';
       ctx.font = '600 30px "IBM Plex Sans Arabic", sans-serif';
-      ctx.fillText('يتقدم مركز مصادر التعلم بجزيل الشكر والتقدير إلى الطالب المتميز:', canvas.width / 2, 520);
+      ctx.fillText('تتقدم مدرسة أحمد بن النظر للتعليم الأساسي بجزيل الشكر والتقدير إلى الطالب المتميز:', canvas.width / 2, 520);
 
       // Student Triple Name
       ctx.fillStyle = '#0B1F3A';
@@ -137,7 +137,7 @@ export function ThankYouCertificateModal({ account, onClose }: ThankYouCertifica
 
       ctx.fillStyle = '#0B1F3A';
       ctx.font = 'bold 28px "Cairo", sans-serif';
-      ctx.fillText('توقيع وختم: مركز مصادر التعلم بمدرسة أحمد بن النظر', canvas.width / 2, 995);
+      ctx.fillText('توقيع وختم: إدارة مدرسة أحمد بن النظر للتعليم الأساسي', canvas.width / 2, 995);
 
       const url = canvas.toDataURL('image/png');
       const a = document.createElement('a');
@@ -190,7 +190,7 @@ export function ThankYouCertificateModal({ account, onClose }: ThankYouCertifica
                   id="thank-you-cert-title"
                   className="font-display text-xl sm:text-2xl font-extrabold text-[#0B1F3A] mt-1"
                 >
-                  مركز مصادر التعلم بمدرسة أحمد بن النظر
+                  مدرسة أحمد بن النظر للتعليم الأساسي (5-10)
                 </h2>
               </div>
             </div>
@@ -203,7 +203,7 @@ export function ThankYouCertificateModal({ account, onClose }: ThankYouCertifica
                 <span>شهادة شكر وتقدير فورية · {milestoneLabel}</span>
               </div>
               <p className="text-sm text-slate-600">
-                يشهد مركز مصادر التعلم بمدرسة أحمد بن النظر بالتميز العلمي والمثابرة للطالب:
+                تشهد مدرسة أحمد بن النظر للتعليم الأساسي بالتميز العلمي والمثابرة للطالب:
               </p>
               <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A]">
                 {profile.name}
@@ -224,7 +224,7 @@ export function ThankYouCertificateModal({ account, onClose }: ThankYouCertifica
             <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600">
               <span>تاريخ الإصدار: {issueDate}</span>
               <span className="font-bold text-[#0B1F3A]">
-                توقيع: مركز مصادر التعلم بمدرسة أحمد بن النظر
+                اعتماد: إدارة مدرسة أحمد بن النظر للتعليم الأساسي
               </span>
               <span className="font-mono font-bold text-[#0B1F3A] tabular-nums">
                 {certCode}

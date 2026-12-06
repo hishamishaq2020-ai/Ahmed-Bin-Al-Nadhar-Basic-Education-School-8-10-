@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Award, Download, Printer, X, Loader2 } from 'lucide-react';
-import { PERIOD_MAP, SUBJECT_MAP } from '../data/subjects';
+import { PERIOD_MAP, SUBJECT_MAP, getSubjectDisplayTitle } from '../data/subjects';
 import type { ClassroomTeamState, TeacherProfile } from '../types';
 import { ConfettiCanvas } from './ConfettiCanvas';
 
@@ -21,6 +21,9 @@ export function TeacherCertificateModal({
 
   const periodInfo = PERIOD_MAP[teacher.period];
   const subjectInfo = SUBJECT_MAP[teacher.subjectId];
+  const subjectName = subjectInfo
+    ? getSubjectDisplayTitle(subjectInfo, teacher.grade)
+    : '';
   const issueDate = new Date().toLocaleDateString('ar-OM');
   const winnersLine =
     winningTeams.length > 0
@@ -78,7 +81,7 @@ export function TeacherCertificateModal({
 
       ctx.fillStyle = '#0B1F3A';
       ctx.font = 'bold 40px "Cairo", sans-serif';
-      ctx.fillText('مركز مصادر التعلم بمدرسة أحمد بن النظر للتعليم الأساسي', canvas.width / 2, 340);
+      ctx.fillText('مدرسة أحمد بن النظر للتعليم الأساسي (5-10)', canvas.width / 2, 340);
 
       ctx.fillStyle = '#C69214';
       ctx.fillRect(canvas.width / 2 - 200, 372, 400, 4);
@@ -90,7 +93,7 @@ export function TeacherCertificateModal({
       ctx.fillStyle = '#334155';
       ctx.font = '600 28px "IBM Plex Sans Arabic", sans-serif';
       ctx.fillText(
-        'يتقدم مركز مصادر التعلم بمدرسة أحمد بن النظر بخالص الشكر والتقدير إلى:',
+        'تتقدم مدرسة أحمد بن النظر للتعليم الأساسي بخالص الشكر والتقدير إلى:',
         canvas.width / 2,
         510
       );
@@ -102,7 +105,7 @@ export function TeacherCertificateModal({
       ctx.fillStyle = '#1E293B';
       ctx.font = '600 27px "IBM Plex Sans Arabic", sans-serif';
       ctx.fillText(
-        `تقديراً لجهوده المخلصة وإدارته المتميزة لمسابقة ${subjectInfo?.name ?? ''} في ${periodInfo?.label ?? ''}`,
+        `تقديراً لجهوده المخلصة وإدارته المتميزة لمسابقة ${subjectName} في ${periodInfo?.label ?? ''}`,
         canvas.width / 2,
         660
       );
@@ -129,7 +132,7 @@ export function TeacherCertificateModal({
 
       ctx.fillStyle = '#0B1F3A';
       ctx.font = 'bold 28px "Cairo", sans-serif';
-      ctx.fillText('إدارة مدرسة أحمد بن النظر · مركز مصادر التعلم', canvas.width / 2, 1000);
+      ctx.fillText('إدارة مدرسة أحمد بن النظر للتعليم الأساسي', canvas.width / 2, 1000);
 
       const url = canvas.toDataURL('image/png');
       const a = document.createElement('a');
@@ -180,7 +183,7 @@ export function TeacherCertificateModal({
                   id="teacher-cert-title"
                   className="font-display text-xl sm:text-2xl font-extrabold text-[#0B1F3A] mt-1"
                 >
-                  مركز مصادر التعلم بمدرسة أحمد بن النظر للتعليم الأساسي
+                  مدرسة أحمد بن النظر للتعليم الأساسي (5-10)
                 </h2>
               </div>
             </div>
@@ -193,7 +196,7 @@ export function TeacherCertificateModal({
                 <span>شهادة شكر وتقدير للمعلم المتميز</span>
               </div>
               <p className="text-sm text-slate-600">
-                يتقدم مركز مصادر التعلم بمدرسة أحمد بن النظر بخالص الشكر والامتنان على جهودكم
+                تتقدم مدرسة أحمد بن النظر للتعليم الأساسي بخالص الشكر والامتنان على جهودكم
                 وتفانيكم في هذه الحصة الممتعة إلى:
               </p>
               <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A]">
@@ -205,7 +208,7 @@ export function TeacherCertificateModal({
                 <strong className="text-[#0B1F3A]">
                   {teacher.grade} / شعبة {teacher.section}
                 </strong>{' '}
-                في مادة <strong className="text-[#0B1F3A]">{subjectInfo?.name}</strong> بروح تفاعلية
+                في مادة <strong className="text-[#0B1F3A]">{subjectName}</strong> بروح تفاعلية
                 ملهمة صنعت الفارق في نفوس أبنائنا الطلبة.
               </p>
             </div>
@@ -220,7 +223,7 @@ export function TeacherCertificateModal({
             <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600">
               <span>تاريخ الإصدار: {issueDate}</span>
               <span className="font-bold text-[#0B1F3A]">
-                إدارة مدرسة أحمد بن النظر · مركز مصادر التعلم
+                إدارة مدرسة أحمد بن النظر للتعليم الأساسي
               </span>
               <span className="font-semibold text-emerald-700">شكراً لعطائكم المخلص</span>
             </div>

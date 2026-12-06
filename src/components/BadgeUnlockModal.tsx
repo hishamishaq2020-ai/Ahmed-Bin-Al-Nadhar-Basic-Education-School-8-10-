@@ -89,7 +89,7 @@ export function BadgeUnlockModal({
 
       ctx.fillStyle = '#FDE68A';
       ctx.font = 'bold 24px "IBM Plex Sans Arabic", sans-serif';
-      ctx.fillText('منصة التحدي الذكية · مركز مصادر التعلم بمدرسة أحمد بن النظر', canvas.width / 2, 330);
+      ctx.fillText('منصة التحدي الذكية · مدرسة أحمد بن النظر للتعليم الأساسي (5-10)', canvas.width / 2, 330);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 48px "Cairo", sans-serif';
@@ -185,7 +185,7 @@ export function BadgeUnlockModal({
             {student.grade} · شعبة {student.section} · {dateStr}
           </div>
           <div className="text-[11px] text-emerald-300 font-semibold pt-1">
-            مركز مصادر التعلم بمدرسة أحمد بن النظر
+            مدرسة أحمد بن النظر للتعليم الأساسي (5-10)
           </div>
         </div>
 

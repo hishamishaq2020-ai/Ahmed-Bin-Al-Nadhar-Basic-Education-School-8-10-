@@ -408,7 +408,7 @@ export function ClassroomCompetition({
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-300">
                 <Award className="h-4 w-4 shrink-0" />
-                <span>رسالة شكر وتقدير من مركز مصادر التعلم بمدرسة أحمد بن النظر</span>
+                <span>رسالة شكر وتقدير من مدرسة أحمد بن النظر للتعليم الأساسي</span>
               </div>
               <h2 className="font-display text-2xl font-extrabold text-white">
                 شكراً لك يا أستاذ {teacher.name} على هذه الحصة الممتعة والمثمرة!
