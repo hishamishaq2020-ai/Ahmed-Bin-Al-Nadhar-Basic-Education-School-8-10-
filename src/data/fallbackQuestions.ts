@@ -3,15 +3,20 @@ import { MATH_BANK, SCIENCE_BANK } from './bank/mathScienceBank';
 import { ARABIC_BANK, ENGLISH_BANK } from './bank/languagesBank';
 import { SOCIAL_BANK, ISLAMIC_BANK } from './bank/humanitiesBank';
 import { IT_BANK, LIFE_BANK } from './bank/techLifeBank';
+import { CHEMISTRY_BANK, PHYSICS_BANK, BIOLOGY_BANK, CAREER_BANK } from './bank/pureSciencesCareerBank';
 
 const BANK_BY_SUBJECT: Record<SubjectId, Omit<QuizQuestion, 'id'>[]> = {
   math: MATH_BANK,
   science: SCIENCE_BANK,
+  chemistry: CHEMISTRY_BANK,
+  physics: PHYSICS_BANK,
+  biology: BIOLOGY_BANK,
   arabic: ARABIC_BANK,
   english: ENGLISH_BANK,
   social: SOCIAL_BANK,
   islamic: ISLAMIC_BANK,
   it: IT_BANK,
+  career: CAREER_BANK,
   life: LIFE_BANK,
 };
 

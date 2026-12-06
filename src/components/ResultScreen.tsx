@@ -9,31 +9,39 @@ import {
   Home,
   AlertCircle,
   FileSearch,
+  Star,
 } from 'lucide-react';
 import type { QuizAttempt, StudentProfile } from '../types';
-import { getAwardTitle } from '../utils/storage';
+import { getAwardTitle, getStudentLevel } from '../utils/storage';
 import { ConfettiCanvas } from './ConfettiCanvas';
 
 interface ResultScreenProps {
   student: StudentProfile;
+  totalPoints: number;
   attempt: QuizAttempt;
   onReviewAnswers: () => void;
   onRetryQuiz: () => void;
   onAskMulhim: (attempt: QuizAttempt) => void;
+  onOpenThankYouCert: () => void;
   onBackHome: () => void;
 }
 
 export function ResultScreen({
   student,
+  totalPoints,
   attempt,
   onReviewAnswers,
   onRetryQuiz,
   onAskMulhim,
+  onOpenThankYouCert,
   onBackHome,
 }: ResultScreenProps) {
   const [copied, setCopied] = useState(false);
-  const isWinner = attempt.score >= 23 && attempt.awardTier !== null;
+  const isWinner = attempt.score >= 25 && attempt.awardTier !== null;
   const awardTitle = getAwardTitle(attempt.awardTier);
+  const pointsEarned = attempt.pointsEarned ?? 0;
+  const level = getStudentLevel(totalPoints);
+  const canClaimThankYouCert = totalPoints >= 1000;
 
   const handleCopyCode = async () => {
     if (!attempt.verificationCode) return;
@@ -48,7 +56,7 @@ export function ResultScreen({
 
   if (isWinner) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 space-y-6">
         <ConfettiCanvas />
 
         {/* Official Certificate of Appreciation */}
@@ -58,7 +66,7 @@ export function ResultScreen({
               <div className="h-24 w-32 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2">
                 <img
                   src="/assets/aistudio/image_f3c8f827_341f4b09.jpg"
-                  alt="شعار مدرسة أحمد بن النظر للتعليم الأساسي 8-10"
+                  alt="شعار مدرسة أحمد بن النظر للتعليم الأساسي 5-10"
                   className="h-full w-full object-contain"
                 />
               </div>
@@ -67,7 +75,7 @@ export function ResultScreen({
                   سلطنة عُمان · وزارة التربية والتعليم
                 </p>
                 <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] mt-1">
-                  مدرسة أحمد بن نظر - مركز مصادر التعلم
+                  مدرسة أحمد بن النظر - مركز مصادر التعلم
                 </h1>
               </div>
             </div>
@@ -133,13 +141,33 @@ export function ResultScreen({
 
             <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 text-xs text-slate-500">
               <span>تاريخ الإصدار: {new Date(attempt.timestamp).toLocaleDateString('ar-OM')}</span>
-              <span>اعتماد: مركز مصادر التعلم بمدرسة أحمد بن نظر</span>
+              <span>اعتماد: مركز مصادر التعلم بمدرسة أحمد بن النظر</span>
             </div>
           </div>
         </section>
 
+        {/* Points Earned & 1000pt Notice */}
+        <div className="no-print rounded-2xl border border-amber-200 bg-amber-50 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-[#0B1F3A]">
+            <Star className="h-5 w-5 text-amber-600 shrink-0" />
+            <span>
+              حصلت في هذا الاختبار على <span className="tabular-nums text-emerald-700">+{pointsEarned} نقطة</span> (مستواك الحالي: {level.title} · رصيدك الكلي: <span className="tabular-nums">{totalPoints}</span> نقطة)
+            </span>
+          </div>
+          {canClaimThankYouCert && (
+            <button
+              type="button"
+              onClick={onOpenThankYouCert}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700 cursor-pointer whitespace-nowrap"
+            >
+              <Award className="h-4 w-4" />
+              <span>استلم شهادة الشكر الفورية (مرحلة 1000 نقطة)</span>
+            </button>
+          )}
+        </div>
+
         {/* Actions */}
-        <div className="no-print mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div className="no-print flex flex-wrap items-center justify-center gap-3">
           {attempt.allReviews && attempt.allReviews.length > 0 && (
             <button
               type="button"
@@ -182,9 +210,9 @@ export function ResultScreen({
     );
   }
 
-  // Score < 23: Final Score Only + Prominent Detailed Review CTA + Mulhim CTA
+  // Score < 25: Final Score Only + Points Earned + Prominent Detailed Review CTA + Mulhim CTA
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 space-y-5">
       <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm text-center space-y-6">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-[#0B1F3A]">
           <AlertCircle className="h-8 w-8 text-amber-600" />
@@ -202,12 +230,35 @@ export function ResultScreen({
               {attempt.score} من {attempt.total}
             </span>
           </div>
+
+          <div className="mx-auto max-w-md rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm font-bold text-emerald-900">
+            أُضيف لرصيدك <span className="tabular-nums">+{pointsEarned} نقطة</span> (حسب مستوى{' '}
+            {level.title}) · مجموعك الآن: <span className="tabular-nums">{totalPoints}</span> نقطة
+          </div>
+
           <p className="text-base text-slate-700 leading-relaxed pt-2">
-            محاولة طموحة يا {student.name}! الحد الأدنى للفوز بجوائز مركز مصادر التعلم هو{' '}
-            <strong className="font-extrabold text-amber-700">23 نقطة فأكثر</strong>؛ راجع
+            محاولة طموحة يا {student.name}! الفوز بالجائزة الكبرى من مركز مصادر التعلم يتطلب
+            الإجابة عن جميع الأسئلة الـ{' '}
+            <strong className="font-extrabold text-amber-700">25 سؤالاً (25 من 25)</strong>؛ راجع
             إجاباتك وطريقة الحل بالتفصيل أو استعن بالمساعد الذكي مُلهم لتصل إلى منصة التتويج.
           </p>
         </div>
+
+        {canClaimThankYouCert && (
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 space-y-2">
+            <p className="text-sm font-extrabold text-amber-900">
+              تهانينا! لقد تجاوز رصيدك 1000 نقطة وأصبحت مؤهلاً لشهادة الشكر الفورية!
+            </p>
+            <button
+              type="button"
+              onClick={onOpenThankYouCert}
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-amber-700 cursor-pointer"
+            >
+              <Award className="h-4 w-4" />
+              <span>استلم شهادة الشكر الفورية</span>
+            </button>
+          </div>
+        )}
 
         {/* Prominent Review Button */}
         {attempt.allReviews && attempt.allReviews.length > 0 && (

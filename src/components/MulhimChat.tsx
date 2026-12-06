@@ -6,22 +6,22 @@ import { buildHistorySummaryForMulhim } from '../utils/storage';
 interface MulhimChatProps {
   student: StudentProfile;
   attempts: QuizAttempt[];
-  pendingMistakeAnalysis: QuizAttempt | null;
-  onConsumePendingAnalysis: () => void;
+  pendingPrompt: string | null;
+  onConsumePendingPrompt: () => void;
 }
 
 export function MulhimChat({
   student,
   attempts,
-  pendingMistakeAnalysis,
-  onConsumePendingAnalysis,
+  pendingPrompt,
+  onConsumePendingPrompt,
 }: MulhimChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome-mulhim',
       role: 'model',
       timestamp: Date.now(),
-      text: `أهلاً بك يا ${student.name} (${student.grade} / شعبة ${student.section})! أنا مُلهم، المساعد الذكي الخاص بمركز مصادر التعلم بمدرسة أحمد بن نظر. يمكنك أن تسألني في أي درس من موادك الدراسية، أو تطلب مني تحليل نتائجك السابقة ومساعدتك للوصول إلى 23 نقطة فأكثر.`,
+      text: `أهلاً بك يا ${student.name} (${student.grade} / شعبة ${student.section})! أنا مُلهم، المساعد الذكي الخاص بمركز مصادر التعلم بمدرسة أحمد بن النظر. يمكنك أن تسألني في أي درس من موادك الدراسية، أو تطلب مني تحليل نتائجك السابقة ومساعدتك للوصول إلى الدرجة الكاملة 25 من 25 والفوز بالجائزة الكبرى.`,
     },
   ]);
   const [input, setInput] = useState('');
@@ -46,7 +46,7 @@ export function MulhimChat({
             `${i + 1}. في محور (${w.topic}):\n   - السؤال: ${w.question}\n   - الإجابة الصحيحة: ${w.options[w.correctIndex]}\n   - طريقة إيجاد الجواب: ${w.explanation}`
         )
         .join('\n\n');
-      return `يا ${student.name}، أنا مُلهم، المساعد الذكي الخاص بمركز مصادر التعلم بمدرسة أحمد بن نظر. إليك تحليلاً لمحاولتك الأخيرة في مادة ${latest.subjectName} (${latest.score}/${latest.total}):\n\nأبرز النقاط التي تحتاج مراجعة:\n${breakdown}\n\nنصيحتي لك: راجع هذه المحاور جيداً قبل إعادة التحدي، وأنت قريب جداً من تحقيق 23 نقطة فأكثر!`;
+      return `يا ${student.name}، أنا مُلهم، المساعد الذكي الخاص بمركز مصادر التعلم بمدرسة أحمد بن النظر. إليك تحليلاً لمحاولتك الأخيرة في مادة ${latest.subjectName} (${latest.score}/${latest.total}):\n\nأبرز النقاط التي تحتاج مراجعة:\n${breakdown}\n\nنصيحتي لك: راجع هذه المحاور جيداً قبل إعادة التحدي، وأنت قريب جداً من تحقيق الدرجة الكاملة 25 من 25 والفوز بالجائزة الكبرى!`;
     }
 
     if (attempts.length > 0) {
@@ -54,10 +54,10 @@ export function MulhimChat({
         attempts.reduce((acc, a) => acc + (a.score / a.total) * 25, 0) / attempts.length
       );
       const best = Math.max(...attempts.map((a) => a.score));
-      return `مرحباً يا ${student.name}! أنا مُلهم، المساعد الذكي الخاص بمركز مصادر التعلم بمدرسة أحمد بن نظر. سجلك الحالي يظهر ${attempts.length} محاولات بمتوسط ${avg}/25 وأعلى درجة ${best}/25. للرد المفصل على سؤالك المباشر، تأكد من اتصال الإنترنت وتوفر خدمة الخادم، ويمكنك أيضاً مراجعة خطوات الحل التفصيلية من صفحة مراجعة الإجابات بعد كل اختبار.`;
+      return `مرحباً يا ${student.name}! أنا مُلهم، المساعد الذكي الخاص بمركز مصادر التعلم بمدرسة أحمد بن النظر. سجلك الحالي يظهر ${attempts.length} محاولات بمتوسط ${avg}/25 وأعلى درجة ${best}/25. للرد المفصل على سؤالك المباشر، تأكد من اتصال الإنترنت وتوفر خدمة الخادم، ويمكنك أيضاً مراجعة خطوات الحل التفصيلية من صفحة مراجعة الإجابات بعد كل اختبار.`;
     }
 
-    return `أهلاً يا ${student.name}! أنا مُلهم، المساعد الذكي الخاص بمركز مصادر التعلم بمدرسة أحمد بن نظر. تعذّر الاتصال مؤقتاً، لكنني أنصحك بالبدء باختبار أحد المواد الثماني أولاً، وسأقوم بتحليل أدائك ونقاط قوتك وضعفك فور انتهائك.`;
+    return `أهلاً يا ${student.name}! أنا مُلهم، المساعد الذكي الخاص بمركز مصادر التعلم بمدرسة أحمد بن النظر. تعذّر الاتصال مؤقتاً، لكنني أنصحك بالبدء باختبار أحد المواد الثماني أولاً أو تصفح ركن الملخصات، وسأقوم بتحليل أدائك ونقاط قوتك وضعفك فور انتهائك.`;
   };
 
   const sendMessage = async (textToSend: string) => {
@@ -121,24 +121,11 @@ export function MulhimChat({
   };
 
   useEffect(() => {
-    if (!pendingMistakeAnalysis) return;
-
-    const wrongList = pendingMistakeAnalysis.wrongAnswers.slice(0, 6);
-    const formattedMistakes = wrongList
-      .map(
-        (w, i) =>
-          `${i + 1}) [${w.topic}] السؤال: "${w.question}" — إجابتي كانت: "${
-            w.selectedIndex !== null ? w.options[w.selectedIndex] : 'لم أجب'
-          }" — والصحيح هو: "${w.options[w.correctIndex]}"`
-      )
-      .join('\n');
-
-    const promptText = `يا مُلهم، لقد أنهيتُ للتو اختبار مادة ${pendingMistakeAnalysis.subjectName} (${pendingMistakeAnalysis.grade}) وحصلت على ${pendingMistakeAnalysis.score} من ${pendingMistakeAnalysis.total}. أرجو تحليل أخطائي وشرح طريقة الحل لي ببساطة لأتمكن من الفوز في المحاولة القادمة:\n${formattedMistakes}`;
-
-    onConsumePendingAnalysis();
-    void sendMessage(promptText);
+    if (!pendingPrompt) return;
+    onConsumePendingPrompt();
+    void sendMessage(pendingPrompt);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingMistakeAnalysis]);
+  }, [pendingPrompt]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -159,7 +146,7 @@ export function MulhimChat({
           </div>
           <div>
             <h2 id="mulhim-heading" className="font-display text-lg font-bold text-white">
-              مُلهم - المساعد الذكي الخاص بمركز مصادر التعلم بمدرسة أحمد بن نظر
+              مُلهم - المساعد الذكي الخاص بمركز مصادر التعلم بمدرسة أحمد بن النظر
             </h2>
             <p className="text-xs text-slate-300">
               تحليل الأداء الدراسي · شرح المفاهيم الصعبة · مراجعة أخطاء الاختبارات السابقة
@@ -178,7 +165,7 @@ export function MulhimChat({
           type="button"
           onClick={() =>
             void sendMessage(
-              `حلّل أدائي في اختباراتي السابقة وحدد لي نقاط القوة ونقاط الضعف وخطة للوصول إلى 23 نقطة فأكثر.`
+              `حلّل أدائي في اختباراتي السابقة وحدد لي نقاط القوة ونقاط الضعف وخطة للوصول إلى الدرجة الكاملة 25 من 25.`
             )
           }
           disabled={isLoading}

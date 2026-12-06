@@ -9,25 +9,29 @@ import type {
   WrongAnswerRecord,
 } from '../types';
 import { buildFallbackQuiz } from '../data/fallbackQuestions';
-import {
-  generateVerificationCode,
-  getAwardTier,
-  loadAskedStems,
-  recordAskedStems,
-} from '../utils/storage';
+import { getSubjectDisplayTitle } from '../data/subjects';
+import { generateVerificationCode, getAwardTier } from '../utils/storage';
 
 interface QuizEngineProps {
   student: StudentProfile;
   subject: SubjectInfo;
+  previousStems: string[];
   runKey: number;
-  onComplete: (attempt: QuizAttempt) => void;
+  onComplete: (attempt: QuizAttempt, askedStems: string[]) => void;
   onCancel: () => void;
 }
 
 const OPTION_LABELS = ['أ', 'ب', 'ج', 'د'];
 const ENGLISH_LABELS = ['A', 'B', 'C', 'D'];
 
-export function QuizEngine({ student, subject, runKey, onComplete, onCancel }: QuizEngineProps) {
+export function QuizEngine({
+  student,
+  subject,
+  previousStems,
+  runKey,
+  onComplete,
+  onCancel,
+}: QuizEngineProps) {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [source, setSource] = useState<'gemini' | 'offline_bank'>('gemini');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -47,17 +51,15 @@ export function QuizEngine({ student, subject, runKey, onComplete, onCancel }: Q
       setCurrentIndex(0);
       setSelectedAnswers([]);
 
-      const previousStems = loadAskedStems(subject.id);
-
       try {
         const res = await fetch('/api/quiz/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             subjectId: subject.id,
-            subjectName: subject.name,
+            subjectName: getSubjectDisplayTitle(subject, student.grade),
             grade: student.grade,
-            topics: subject.topics[student.grade],
+            topics: subject.topics[student.grade] ?? [],
             previousQuestionStems: previousStems,
           }),
         });
@@ -71,10 +73,6 @@ export function QuizEngine({ student, subject, runKey, onComplete, onCancel }: Q
         const loaded = data.questions as QuizQuestion[];
         setQuestions(loaded);
         setSource('gemini');
-        recordAskedStems(
-          subject.id,
-          loaded.map((q) => q.question)
-        );
       } catch {
         if (!active) return;
         const fallback = buildFallbackQuiz(subject.id, student.grade, previousStems);
@@ -82,10 +80,6 @@ export function QuizEngine({ student, subject, runKey, onComplete, onCancel }: Q
         setSource('offline_bank');
         setStatusMessage(
           'تم تفعيل بنك الأسئلة الاحتياطي المعتمد للمنهج العُماني تلقائياً لعدم توفر اتصال بخدمة التوليد السحابية.'
-        );
-        recordAskedStems(
-          subject.id,
-          fallback.map((q) => q.question)
         );
       } finally {
         if (active) setIsLoading(false);
@@ -97,7 +91,8 @@ export function QuizEngine({ student, subject, runKey, onComplete, onCancel }: Q
     return () => {
       active = false;
     };
-  }, [subject, student.grade, runKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subject.id, student.grade, runKey]);
 
   const currentQuestion = questions[currentIndex];
 
@@ -146,7 +141,7 @@ export function QuizEngine({ student, subject, runKey, onComplete, onCancel }: Q
     const attempt: QuizAttempt = {
       id: `att_${Date.now()}`,
       subjectId: subject.id,
-      subjectName: subject.name,
+      subjectName: getSubjectDisplayTitle(subject, student.grade),
       grade: student.grade,
       score: totalScore,
       total: questions.length,
@@ -158,7 +153,10 @@ export function QuizEngine({ student, subject, runKey, onComplete, onCancel }: Q
       allReviews,
     };
 
-    onComplete(attempt);
+    onComplete(
+      attempt,
+      questions.map((q) => q.question)
+    );
   };
 
   if (isLoading) {
@@ -256,7 +254,7 @@ export function QuizEngine({ student, subject, runKey, onComplete, onCancel }: Q
       >
         <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500">
           <span>المحور: {currentQuestion.topic}</span>
-          <span className="tabular-nums">هدف الفوز: 23+ نقطة</span>
+          <span className="tabular-nums">المنهج العُماني · الجائزة الكبرى 25/25</span>
         </div>
 
         <h2

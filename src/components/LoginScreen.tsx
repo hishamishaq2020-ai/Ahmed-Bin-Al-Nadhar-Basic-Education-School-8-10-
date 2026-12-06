@@ -1,39 +1,42 @@
 import { useState, type FormEvent } from 'react';
-import { BookOpen, Clock3, Trophy, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { BookOpen, Clock3, Trophy, ArrowLeft, ShieldCheck, Presentation } from 'lucide-react';
 import { GRADES, SECTIONS } from '../data/subjects';
 import type { GradeLevel, SectionName, StudentProfile } from '../types';
+import { validateTripleName } from '../utils/storage';
 
 interface LoginScreenProps {
   initialProfile?: StudentProfile | null;
   onLogin: (profile: StudentProfile) => void;
+  onOpenClassroom: () => void;
 }
 
-export function LoginScreen({ initialProfile, onLogin }: LoginScreenProps) {
+export function LoginScreen({ initialProfile, onLogin, onOpenClassroom }: LoginScreenProps) {
   const [name, setName] = useState(initialProfile?.name ?? '');
   const [grade, setGrade] = useState<GradeLevel | ''>(initialProfile?.grade ?? '');
   const [section, setSection] = useState<SectionName | ''>(initialProfile?.section ?? '');
   const [error, setError] = useState('');
 
-  const trimmedName = name.trim();
-  const isComplete = trimmedName.length >= 3 && grade !== '' && section !== '';
+  const nameCheck = validateTripleName(name);
+  const isComplete = nameCheck.valid && grade !== '' && section !== '';
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (trimmedName.length < 3) {
-      setError('يرجى إدخال الاسم الثلاثي للطالب بشكل كامل.');
+    const check = validateTripleName(name);
+    if (!check.valid) {
+      setError(check.error || 'يرجى إدخال الاسم الثلاثي المكون من 3 كلمات بالضبط.');
       return;
     }
     if (!grade) {
-      setError('يرجى اختيار الصف الدراسي.');
+      setError('يرجى اختيار الصف الدراسي (من الخامس إلى العاشر).');
       return;
     }
     if (!section) {
-      setError('يرجى اختيار الشعبة الدراسية.');
+      setError('يرجى اختيار الشعبة الدراسية (من 1 إلى 9).');
       return;
     }
     setError('');
     onLogin({
-      name: trimmedName,
+      name: check.normalized,
       grade,
       section,
     });
@@ -52,7 +55,7 @@ export function LoginScreen({ initialProfile, onLogin }: LoginScreenProps) {
               <div className="h-16 w-20 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shrink-0">
                 <img
                   src="/assets/aistudio/image_f3c8f827_341f4b09.jpg"
-                  alt="شعار مدرسة أحمد بن النظر للتعليم الأساسي 8-10"
+                  alt="شعار مدرسة أحمد بن النظر للتعليم الأساسي 5-10"
                   className="h-full w-full object-contain"
                 />
               </div>
@@ -61,25 +64,38 @@ export function LoginScreen({ initialProfile, onLogin }: LoginScreenProps) {
                   سلطنة عُمان · وزارة التربية والتعليم
                 </p>
                 <h1 className="font-display text-2xl font-extrabold text-[#0B1F3A]">
-                  مركز مصادر التعلم بمدرسة أحمد بن نظر
+                  مركز مصادر التعلم بمدرسة أحمد بن النظر
                 </h1>
               </div>
             </div>
 
             <p className="text-sm leading-relaxed text-slate-600 mb-6">
-              أدخل بياناتك الدراسية للانضمام إلى{' '}
-              <strong className="font-semibold text-[#0B1F3A]">منصة التحدي الذكية</strong>،
-              واختبر قدراتك في 25 سؤالاً تنافسياً متجدداً مرتبطاً بالمنهج العُماني.
+              أدخل <strong className="font-semibold text-[#0B1F3A]">اسمك الثلاثي</strong> وصفك
+              وشعبتك للانضمام إلى منصة التحدي الذكية. يُحفظ حسابك تلقائياً لاسترجاع نقاطك وأوسمتك
+              عند عودتك لاحقاً بالبيانات نفسها.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
               <div>
-                <label
-                  htmlFor="student-name"
-                  className="block text-sm font-semibold text-[#0B1F3A] mb-1.5"
-                >
-                  الاسم الثلاثي للطالب <span className="text-red-600">*</span>
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label
+                    htmlFor="student-name"
+                    className="block text-sm font-semibold text-[#0B1F3A]"
+                  >
+                    الاسم الثلاثي فقط (الأول + الأب + القبيلة) <span className="text-red-600">*</span>
+                  </label>
+                  <span
+                    className={`text-[11px] font-bold tabular-nums ${
+                      nameCheck.wordCount === 3
+                        ? 'text-emerald-700'
+                        : nameCheck.wordCount > 0
+                        ? 'text-amber-700'
+                        : 'text-slate-400'
+                    }`}
+                  >
+                    {nameCheck.wordCount} / 3 كلمات
+                  </span>
+                </div>
                 <input
                   id="student-name"
                   type="text"
@@ -89,9 +105,12 @@ export function LoginScreen({ initialProfile, onLogin }: LoginScreenProps) {
                     setName(e.target.value);
                     if (error) setError('');
                   }}
-                  placeholder="مثال: سالم بن محمد بن سعيد الحارثي"
+                  placeholder="مثال: سالم محمد الحارثي"
                   className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B1F3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-colors"
                 />
+                <p className="mt-1.5 text-[11px] text-slate-500">
+                  يُشترط إدخال 3 كلمات بالضبط لتكوين مفتاح حسابك الدائم.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -159,24 +178,34 @@ export function LoginScreen({ initialProfile, onLogin }: LoginScreenProps) {
 
               <button
                 type="submit"
-                disabled={!isComplete}
-                className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold transition-all whitespace-nowrap ${
+                className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
                   isComplete
-                    ? 'bg-[#0B1F3A] text-white hover:bg-[#132B4D] shadow-sm cursor-pointer'
-                    : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                    ? 'bg-[#0B1F3A] text-white hover:bg-[#132B4D] shadow-sm'
+                    : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
                 }`}
               >
-                <span>دخول المنصة</span>
+                <span>دخول المنصة واسترجاع التقدم</span>
                 <ArrowLeft className="h-4 w-4" />
               </button>
             </form>
+
+            <div className="mt-4 pt-4 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={onOpenClassroom}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer"
+              >
+                <Presentation className="h-4 w-4 text-amber-700 shrink-0" />
+                <span>دخول المعلم: وضع مسابقات الحصة (للسبورة الذكية)</span>
+              </button>
+            </div>
           </div>
 
           <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>الصفوف المستهدفة: 8 – 10</span>
+            <span>الصفوف المستهدفة: 5 – 10</span>
             <span className="inline-flex items-center gap-1.5 text-[#0B1F3A] font-medium">
               <ShieldCheck className="h-4 w-4 text-emerald-700" />
-              <span>دخول سريع ومباشر</span>
+              <span>حفظ تلقائي دائم</span>
             </span>
           </div>
         </section>
@@ -186,7 +215,7 @@ export function LoginScreen({ initialProfile, onLogin }: LoginScreenProps) {
           <div className="relative h-64 sm:h-80 lg:flex-1 overflow-hidden bg-[#132B4D]">
             <img
               src="/src/assets/images/hero_oman_learning_1796050206292.jpg"
-              alt="مركز مصادر التعلم في مدرسة أحمد بن نظر بسلطنة عُمان"
+              alt="مركز مصادر التعلم في مدرسة أحمد بن النظر بسلطنة عُمان"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
               onError={(e) => {
@@ -199,7 +228,7 @@ export function LoginScreen({ initialProfile, onLogin }: LoginScreenProps) {
                 تحدي المتميزين · مركز مصادر التعلم
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold leading-snug text-white">
-                تحدَّ قدراتك الأكاديمية وارتقِ إلى منصة التتويج
+                اجمع 1000 نقطة واستلم شهادة الشكر الفورية
               </h2>
             </div>
           </div>
@@ -208,10 +237,10 @@ export function LoginScreen({ initialProfile, onLogin }: LoginScreenProps) {
             <div className="p-5 sm:p-6">
               <div className="flex items-center gap-2 text-amber-400 mb-2">
                 <BookOpen className="h-4 w-4 shrink-0" />
-                <span className="text-xs font-bold">25 سؤالاً متجدداً</span>
+                <span className="text-xs font-bold">نقاط سريعة ومجزية</span>
               </div>
               <p className="text-xs leading-relaxed text-slate-300">
-                أسئلة متدرجة من المتوسط الصعب إلى القدرات العليا المتخصصة في جميع المواد الثماني.
+                +50 يومياً، +50 لكل إجابة، +100 لإنهاء الاختبار، +150 لتحدي اليوم، و+50 للملخصات.
               </p>
             </div>
 
@@ -221,17 +250,17 @@ export function LoginScreen({ initialProfile, onLogin }: LoginScreenProps) {
                 <span className="text-xs font-bold">وقت مفتوح للتركيز</span>
               </div>
               <p className="text-xs leading-relaxed text-slate-300">
-                لا يوجد مؤقت تنازلي؛ خذ وقتك في التفكير والتحليل ثم راجع خطوات الحل في النهاية.
+                لا يوجد مؤقت تنازلي؛ فكّر بهدوء ثم راجع خطوات الحل بالتفصيل بعد كل اختبار.
               </p>
             </div>
 
             <div className="p-5 sm:p-6">
               <div className="flex items-center gap-2 text-amber-400 mb-2">
                 <Trophy className="h-4 w-4 shrink-0" />
-                <span className="text-xs font-bold">شرط الفوز: 23 نقطة فأكثر</span>
+                <span className="text-xs font-bold">شهادة فورية ولقب عالم</span>
               </div>
               <p className="text-xs leading-relaxed text-slate-300">
-                جوائز برونزية وفضية وذهبية مع شهادة موثقة بكود تحقق يُسلّم لأخصائي المركز.
+                عند 1000 نقطة تحصل على شهادة شكر قابلة للتحميل، ووسام العلامة الكاملة عند 25/25.
               </p>
             </div>
           </div>
